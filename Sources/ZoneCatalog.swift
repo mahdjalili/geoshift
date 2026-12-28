@@ -38,16 +38,16 @@ enum ZoneCatalog {
     ]
 
     private static let continentTitles = [
-        "Asia": "亚洲",
-        "Europe": "欧洲",
-        "America": "美洲",
-        "Africa": "非洲",
-        "Australia": "澳洲",
-        "Pacific": "太平洋",
-        "Atlantic": "大西洋",
-        "Indian": "印度洋",
-        "Antarctica": "南极",
-        "Arctic": "北极",
+        "Asia": "Asia",
+        "Europe": "Europe",
+        "America": "Americas",
+        "Africa": "Africa",
+        "Australia": "Australia",
+        "Pacific": "Pacific",
+        "Atlantic": "Atlantic",
+        "Indian": "Indian Ocean",
+        "Antarctica": "Antarctica",
+        "Arctic": "Arctic",
     ]
 
     static func groups(
@@ -76,7 +76,7 @@ enum ZoneCatalog {
         let otherZones = extras.flatMap { buckets[$0] ?? [] }
             .sorted { $0.place.localizedCaseInsensitiveCompare($1.place) == .orderedAscending }
         if !otherZones.isEmpty {
-            groups.append(ZoneGroup(key: "Other", title: "其他", zones: otherZones))
+            groups.append(ZoneGroup(key: "Other", title: "Other", zones: otherZones))
         }
         return groups
     }
@@ -88,8 +88,8 @@ enum ZoneCatalog {
         return ZoneChoice(identifier: identifier, place: place, offset: offset, title: "\(place) (\(offset))")
     }
 
-    /// Chinese names from the system's ICU data: the city form ("纽约时间"), the
-    /// region form ("北美东部时间") and the exemplar city ("东京"). The city form also
+    /// English names from the system's ICU data: the city form ("New York Time"), the
+    /// region form ("Eastern Time") and the exemplar city ("Tokyo"). The city form also
     /// fills the secondary line in lists; all three feed search.
     private struct LocalNames {
         var city: String
@@ -98,12 +98,9 @@ enum ZoneCatalog {
     }
 
     private static let localNames: [String: LocalNames] = {
-        let locale = Locale(identifier: "zh_Hans")
+        let locale = Locale(identifier: "en")
         let formatter = DateFormatter()
         formatter.locale = locale
-        let english = DateFormatter()
-        english.locale = Locale(identifier: "en")
-        english.dateFormat = "VVV"
         let now = Date()
         let identifiers = TimeZone.knownTimeZoneIdentifiers
         let ownCities = Set(identifiers.map(ownCity))
@@ -111,16 +108,14 @@ enum ZoneCatalog {
         for identifier in identifiers {
             guard let zone = TimeZone(identifier: identifier) else { continue }
             formatter.timeZone = zone
-            english.timeZone = zone
             formatter.dateFormat = "VVVV"
             let city = formatter.string(from: now)
             formatter.dateFormat = "VVV"
             let exemplar = formatter.string(from: now)
-            // ICU names an alias after its canonical zone (Asia/Chongqing → 上海), so an
-            // alias keeps no exemplar and 上海 finds Asia/Shanghai alone. A bare "GMT"
-            // has no city at all and formats as 未知地点.
-            let englishCity = english.string(from: now)
-            let isAlias = englishCity != ownCity(identifier) && ownCities.contains(englishCity)
+            // ICU names an alias after its canonical zone (Asia/Chongqing → Shanghai), so an
+            // alias keeps no exemplar and Shanghai finds Asia/Shanghai alone. A bare "GMT"
+            // has no city at all and formats as an unknown location.
+            let isAlias = exemplar != ownCity(identifier) && ownCities.contains(exemplar)
             names[identifier] = LocalNames(
                 city: city,
                 region: zone.localizedName(for: .generic, locale: locale) ?? "",
@@ -161,7 +156,7 @@ enum ZoneCatalog {
     static func administratorScript(identifier: String) -> String? {
         guard isValidIdentifier(identifier) else { return nil }
         return """
-        do shell script "/usr/sbin/systemsetup -settimezone \(identifier)" with administrator privileges with prompt "GeoShift需要管理员权限才能切换系统时区。"
+        do shell script "/usr/sbin/systemsetup -settimezone \(identifier)" with administrator privileges with prompt "GeoShift needs administrator privileges to change the system time zone."
         """
     }
 

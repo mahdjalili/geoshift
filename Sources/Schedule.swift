@@ -5,7 +5,7 @@ enum DayAppearance: Equatable {
     case dark
 
     var label: String {
-        self == .light ? "浅色" : "深色"
+        self == .light ? "Light" : "Dark"
     }
 }
 
@@ -71,19 +71,19 @@ enum MenuBarStyle: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .compact: "紧凑"
-        case .twoLine: "双行"
-        case .iconOnly: "仅图标"
-        case .full: "完整"
+        case .compact: "Compact"
+        case .twoLine: "Two Lines"
+        case .iconOnly: "Icon Only"
+        case .full: "Full"
         }
     }
 
     var detail: String {
         switch self {
-        case .compact: "只显示时间，跨天时加 +1"
-        case .twoLine: "日期叠在时间上方"
-        case .iconOnly: "只显示浅色或深色图标"
-        case .full: "日期、星期和时间"
+        case .compact: "Time only, plus +1 when the date differs"
+        case .twoLine: "Date stacked above the time"
+        case .iconOnly: "Only the light or dark icon"
+        case .full: "Weekday, date, and time"
         }
     }
 
@@ -140,10 +140,10 @@ enum ChinaClock {
     static func menuBarTitle(at date: Date) -> String {
         let parts = chinaCalendar().dateComponents([.month, .day, .weekday, .hour, .minute], from: date)
         return String(
-            format: "%d月%d日 %@ %02d:%02d",
-            parts.month ?? 0,
-            parts.day ?? 0,
+            format: "%@ %@ %d %02d:%02d",
             weekdayName(parts.weekday),
+            monthName(parts.month),
+            parts.day ?? 0,
             parts.hour ?? 0,
             parts.minute ?? 0
         )
@@ -159,16 +159,16 @@ enum ChinaClock {
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
-    /// "12月3日 周四"
+    /// "Thu Dec 3"
     static func dateText(at date: Date, timeZone: TimeZone) -> String {
         let parts = calendar(timeZone).dateComponents([.month, .day, .weekday], from: date)
-        return String(format: "%d月%d日 %@", parts.month ?? 0, parts.day ?? 0, weekdayName(parts.weekday))
+        return String(format: "%@ %@ %d", weekdayName(parts.weekday), monthName(parts.month), parts.day ?? 0)
     }
 
-    /// "12/3 周四", narrow enough for the upper line of the two-line menu bar style.
+    /// "Thu 12/3", narrow enough for the upper line of the two-line menu bar style.
     static func shortDateText(at date: Date, timeZone: TimeZone) -> String {
         let parts = calendar(timeZone).dateComponents([.month, .day, .weekday], from: date)
-        return String(format: "%d/%d %@", parts.month ?? 0, parts.day ?? 0, weekdayName(parts.weekday))
+        return String(format: "%@ %d/%d", weekdayName(parts.weekday), parts.month ?? 0, parts.day ?? 0)
     }
 
     /// Calendar days from the reference zone's date to the shown zone's date at one instant:
@@ -212,31 +212,32 @@ enum ChinaClock {
     static func offsetSummary(at date: Date) -> String {
         let saving = sanFrancisco.isDaylightSavingTime(for: date)
         let style: TimeZone.NameStyle = saving ? .daylightSaving : .standard
-        let name = sanFrancisco.localizedName(for: style, locale: Locale(identifier: "zh-Hans"))
-            ?? (saving ? "夏令时间" : "标准时间")
+        let name = sanFrancisco.localizedName(for: style, locale: Locale(identifier: "en"))
+            ?? (saving ? "Daylight Time" : "Standard Time")
         let lag = sanFranciscoLag(at: date)
         if lag.minutes == 0 {
-            return "\(name) · 比东八区慢 \(lag.hours) 小时"
+            return "\(name) · \(lag.hours)h behind UTC+8"
         }
-        return "\(name) · 比东八区慢 \(lag.hours) 小时 \(lag.minutes) 分"
+        return "\(name) · \(lag.hours)h \(lag.minutes)m behind UTC+8"
     }
 
     static func lagSummary(actual: TimeZone, disguise: TimeZone, at date: Date) -> String {
         guard let lag = lagText(actual: actual, disguise: disguise, at: date) else {
-            return "伪装时区和实际时区现在没有时差"
+            return "The disguise and actual time zones currently have the same time"
         }
-        return "伪装时区比实际时区\(lag)"
+        let phrase = lag.hasSuffix("ahead") ? "\(lag) of" : lag
+        return "Disguise time zone is \(phrase) the actual time zone"
     }
 
-    /// "慢 13 小时" when the disguise clock is behind the actual one; nil when they agree.
+    /// "13h behind" when the disguise clock is behind the actual one; nil when they agree.
     static func lagText(actual: TimeZone, disguise: TimeZone, at date: Date) -> String? {
         let seconds = actual.secondsFromGMT(for: date) - disguise.secondsFromGMT(for: date)
         if seconds == 0 { return nil }
         let magnitude = abs(seconds)
         let hours = magnitude / 3600
         let minutes = (magnitude % 3600) / 60
-        let relation = seconds > 0 ? "慢" : "快"
-        return minutes == 0 ? "\(relation) \(hours) 小时" : "\(relation) \(hours) 小时 \(minutes) 分"
+        let relation = seconds > 0 ? "behind" : "ahead"
+        return minutes == 0 ? "\(hours)h \(relation)" : "\(hours)h \(minutes)m \(relation)"
     }
 
     static func nextMinute(after date: Date, timeZone: TimeZone) -> Date {
@@ -280,22 +281,22 @@ enum ChinaClock {
 
     static func nextChangeDescription(after date: Date, schedule: DaySchedule) -> String {
         guard let next = nextTransition(after: date, schedule: schedule) else {
-            return "全天同一外观"
+            return "Same appearance all day"
         }
-        return "\(relativeDay(next.date, now: date)) 切换为\(next.appearance.label)"
+        return "Switches to \(next.appearance.label) \(relativeDay(next.date, now: date))"
     }
 
     static func report(at date: Date, schedule: DaySchedule) -> String {
         var lines = [
-            "菜单栏 \(menuBarTitle(at: date))",
-            "东八区 \(zoneLine(at: date, timeZone: china))",
-            "旧金山 \(zoneLine(at: date, timeZone: sanFrancisco))",
+            "Menu bar \(menuBarTitle(at: date))",
+            "UTC+8 \(zoneLine(at: date, timeZone: china))",
+            "San Francisco \(zoneLine(at: date, timeZone: sanFrancisco))",
             offsetSummary(at: date),
-            "外观 \(appearance(at: date, schedule: schedule).label) · \(nextChangeDescription(after: date, schedule: schedule))",
-            "系统时区 \(TimeZone.current.identifier)",
+            "Appearance \(appearance(at: date, schedule: schedule).label) · \(nextChangeDescription(after: date, schedule: schedule))",
+            "System time zone \(TimeZone.current.identifier)",
         ]
         if let transition = nextSanFranciscoDaylightSavingTransition(after: date) {
-            lines.append("下次旧金山夏令时切换 \(zoneLine(at: transition, timeZone: sanFrancisco))")
+            lines.append("Next San Francisco DST change \(zoneLine(at: transition, timeZone: sanFrancisco))")
         }
         return lines.joined(separator: "\n")
     }
@@ -304,14 +305,14 @@ enum ChinaClock {
         let calendar = chinaCalendar()
         let time = clockTime(date)
         if calendar.isDate(date, inSameDayAs: now) {
-            return "今天 \(time)"
+            return "today at \(time)"
         }
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
            calendar.isDate(date, inSameDayAs: tomorrow) {
-            return "明天 \(time)"
+            return "tomorrow at \(time)"
         }
         let parts = calendar.dateComponents([.month, .day], from: date)
-        return String(format: "%d月%d日 %@", parts.month ?? 0, parts.day ?? 0, time)
+        return String(format: "on %@ %d at %@", monthName(parts.month), parts.day ?? 0, time)
     }
 
     private static func clockTime(_ date: Date) -> String {
@@ -319,10 +320,17 @@ enum ChinaClock {
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
+    static func monthName(_ month: Int?) -> String {
+        let names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        let index = (month ?? 1) - 1
+        guard names.indices.contains(index) else { return "?" }
+        return names[index]
+    }
+
     private static func weekdayName(_ weekday: Int?) -> String {
-        let names = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+        let names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
         let index = (weekday ?? 1) - 1
-        guard names.indices.contains(index) else { return "周?" }
+        guard names.indices.contains(index) else { return "?" }
         return names[index]
     }
 }

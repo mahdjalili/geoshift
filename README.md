@@ -1,108 +1,112 @@
 # GeoShift
 
-菜单栏和窗口工具，支持设置 Mac 的系统定位、调整时区、控制深浅色。关闭窗口后仍留在菜单栏。
+> English version of [a1024053774/GeoShift](https://github.com/a1024053774/GeoShift) by LuckyE. The interface, messages, and documentation are translated from Chinese.
 
-默认实际时区是台北。两个时区都可以在菜单里改，不写死东八区或纽约。
+A menu bar and window utility for setting the Mac's system location, adjusting time zones, and switching between light and dark appearance. It stays in the menu bar after you close the window.
 
-## 功能概览
+The default actual time zone is Taipei. Both time zones can be changed in the menu; they are not hard-coded to UTC+8 or New York.
 
-| 模块 | 主要能力 | 权限与边界 |
+## Feature Overview
+
+| Module | Main capabilities | Permissions and boundaries |
 | --- | --- | --- |
-| **系统定位** | 地图单击/长按选点、地名搜索（OpenStreetMap Nominatim）、直接输入经纬度（纬度 `-90~90`，经度 `-180~180`）、Core Location 距离核验（≤ 25 米）、一键恢复原定位配置 | 设置/恢复需管理员认证；读取当前系统定位需允许「定位服务」权限；修改定位不会自动调整时区 |
-| **双时区时钟** | **伪装时区**修改 Mac 系统时区；**实际时区**用于菜单栏时钟显示与日出日落计算；时区可按英文地名或中文名（如「纽约」）搜索，含夏令时自动偏移 | 修改伪装时区需确认并输入管理员密码；修改实际时区仅需确认，不改系统时区 |
-| **深浅色外观** | 按实际时区城市坐标（取自系统 `zone.tab`）的日出日落自动切换浅色/深色，或手动固定浅色/深色 | 需在「系统设置 → 隐私与安全性 → 自动化」中允许控制「系统事件」 |
-| **常驻与启动** | 菜单栏显示实际时区时间与当前外观图标，默认紧凑样式只占约 70pt，跨天时加 `+1`/`−1`；可改为双行、仅图标或完整样式（按整分定时更新，其余时间不轮询）；支持登录时启动 | 关闭主窗口后仍留在菜单栏；可通过 `⌘O` 或点击 Dock/菜单栏重新打开主窗口 |
+| **System Location** | Click or long-press on the map to pick a point, search places (OpenStreetMap Nominatim), enter latitude and longitude directly (latitude `−90 to 90`, longitude `−180 to 180`), verify distance with Core Location (≤ 25 m), and restore the original location configuration with one click | Setting or restoring requires administrator authentication; reading the current system location requires Location Services permission; changing the location does not change the time zone automatically |
+| **Dual Time Zone Clock** | The **Disguise time zone** changes the Mac's system time zone; the **Actual time zone** is used for the menu bar clock and sunrise/sunset calculations; time zones can be searched by city name, time zone identifier, and English region name (for example "New York", "Tokyo", "Shanghai", "York", "Eastern Time"), including automatic daylight saving offsets | Changing the Disguise time zone requires confirmation and an administrator password; changing the Actual time zone only requires confirmation and does not change the system time zone |
+| **Light/Dark Appearance** | Automatically switch between Light and Dark at sunrise and sunset based on the Actual time zone city's coordinates (from the system `zone.tab`), or manually fix Light or Dark | Requires allowing control of System Events in System Settings → Privacy & Security → Automation |
+| **Menu Bar and Launch** | The menu bar shows the Actual time zone time and the current appearance icon; the default Compact style takes only about 70 pt and adds `+1`/`−1` across days; it can be changed to Two Lines, Icon Only, or Full (updates on each minute boundary, with no polling at other times); supports launch at login | Stays in the menu bar after closing the main window; reopen the main window with `⌘O` or by clicking the Dock or menu bar icon |
 
-## 界面截图
+## Screenshots
 
-### 概览
+These screenshots are from the original Chinese version. The layout is the same.
 
-两个时区的时钟、时差、今天的日出日落和系统定位状态。
+### Overview
 
-![概览](docs/screenshots/overview.png)
+Clocks, time difference, today's sunrise and sunset, and the system location status for both time zones.
 
-### 系统定位与坐标核验
+![Overview](docs/screenshots/overview.png)
 
-![系统定位与坐标核验](docs/screenshots/system-location.png)
+### System Location and Coordinate Verification
 
-### 全球地名搜索
+![System Location and coordinate verification](docs/screenshots/system-location.png)
 
-![全球地名搜索](docs/screenshots/place-search.png)
+### Global Place Search
 
-### 时区
+![Global place search](docs/screenshots/place-search.png)
 
-![时区](docs/screenshots/timezone.png)
+### Time Zones
 
-### 外观
+![Time zones](docs/screenshots/timezone.png)
 
-外观模式、系统当前外观、下次切换时间和今天的日出日落时间轴。
+### Appearance
 
-![外观](docs/screenshots/appearance.png)
+Appearance mode, the system's current appearance, the next switch time, and today's sunrise and sunset timeline.
 
-### 菜单栏样式
+![Appearance](docs/screenshots/appearance.png)
 
-![菜单栏样式](docs/screenshots/menu-bar.png)
+### Menu Bar Styles
 
-## 菜单栏
+![Menu bar styles](docs/screenshots/menu-bar.png)
 
-菜单栏右上角已有系统时钟，所以 GeoShift 默认用**紧凑**样式：只显示实际时区的时间，例如 `☀ 10:54`。实际时区和系统时钟不在同一天时，时间后加小号的 `+1` 或 `−1`，表示实际时区已是后一天或前一天。完整的城市、日期和星期在悬停提示和下拉菜单第一行里。
+## Menu Bar
 
-窗口「菜单栏」页可以改成其他样式：
+The macOS menu bar already has a system clock in the top-right corner, so GeoShift uses the **Compact** style by default: it shows only the Actual time zone time, for example `☀ 10:54`. When the Actual time zone and the system clock are not on the same day, a small `+1` or `−1` is added after the time, meaning the Actual time zone is already on the next or previous day. The full city, date, and weekday appear in the hover tooltip and the first line of the drop-down menu.
 
-| 样式 | 显示 | 约占宽度 |
+The Menu Bar page in the window lets you choose other styles:
+
+| Style | Display | Approximate width |
 | --- | --- | --- |
-| 紧凑（默认） | `☀ 10:54`，跨天时 `☀ 10:54⁺¹` | 70–80pt |
-| 双行 | 上行 `12/3 周四`，下行 `10:54` | 75pt |
-| 仅图标 | `☀` 或 `☾` | 30pt |
-| 完整 | `☀ 12月3日 周四 10:54` | 155pt |
+| Compact (default) | `☀ 10:54`, `☀ 10:54⁺¹` when crossing a day | 70–80pt |
+| Two Lines | Top line `Thu 12/3`, bottom line `10:54` | 75pt |
+| Icon Only | `☀` or `☾` | 30pt |
+| Full | `☀ Thu Dec 3 10:54` | 155pt |
 
-## 系统定位
+## System Location
 
-菜单栏 →「系统定位」可以输入坐标、应用窗口中选好的位置、恢复原定位。打开主窗口的「系统定位」页后，可以搜索地名（回车或点搜索按钮）、在地图单击或长按选点，或直接输入经纬度。选点后会显示红色图钉、已选坐标徽标和待应用提示。
+From the menu bar, System Location lets you enter coordinates, apply the location selected in the window, and restore the original location. On the System Location page in the main window, you can search for places (press Return or click the search button), click or long-press on the map to pick a point, or enter latitude and longitude directly. After you pick a point, a red pin, the selected coordinates badge, and a prompt to apply appear.
 
-选择位置后点击「设置系统定位」。需要管理员认证；窗口里的「当前系统定位」来自 Core Location，收到新读数且距离目标不超过 25 米后才显示核验成功。修改定位不会自动调整时区。
+After selecting a location, click Set System Location. Administrator authentication is required; the Current System Location in the window comes from Core Location, and verification succeeds only after a new reading arrives that is within 25 m of the target. Changing the location does not change the time zone automatically.
 
-第一次设置会保存原有模拟配置的状态，后续更新保留这份备份。「恢复真实定位」恢复原配置。关闭窗口或退出程序会保留已设置的位置。合并版与此前的「Mac 定位」使用同一份恢复记录，可以恢复此前设置的定位。
+The first change saves the state of the original simulated configuration, and later updates keep this backup. Restore Real Location restores the original configuration. Closing the window or quitting the app keeps the location you set. This merged version shares the same restore record with the earlier Mac Location tool, so locations set earlier can still be restored.
 
-当前版本在这台 Mac 的 macOS 27.0 上验证。它修改 locationd 的模拟配置并重启定位服务，影响使用系统 Core Location 的应用；不能保证每个应用都立即刷新缓存或使用同一种定位来源。恢复记录位于 `/var/db/mac-location-control`，仅管理员可访问。请保留这份记录，直到成功恢复。
+The original author verified version 2.1.0 on macOS 27.0. It changes locationd's simulated configuration and restarts the location service, which affects apps that use system Core Location; it cannot guarantee that every app refreshes its cache immediately or uses the same location source. The restore record is stored in `/var/db/mac-location-control` and is accessible only to administrators. Keep this record until the restore succeeds.
 
-地名搜索使用 OpenStreetMap Nominatim，地图显示使用 MapKit。搜索词会发送到搜索服务，当前系统坐标不会附带发送。请勿搜索私人或保密信息。按 [Nominatim 使用规则](https://operations.osmfoundation.org/policies/nominatim/)，本程序只在点击搜索或按回车时请求，每秒最多一次，同一次运行内缓存相同查询，不做自动补全或批量查询。结果署名和许可见 [OpenStreetMap](https://www.openstreetmap.org/copyright)。这是个人使用构建；公开分发前需重新评估搜索服务容量。
+Place search uses OpenStreetMap Nominatim, and the map uses MapKit. Search terms are sent to the search service; the current system coordinates are not sent with them. Do not search for private or confidential information. In line with the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/), this app makes requests only when you click search or press Return, at most once per second, caches identical queries within the same run, and does no autocomplete or batch queries. Result attribution and license are at [OpenStreetMap](https://www.openstreetmap.org/copyright). This is a personal-use build; re-evaluate the search service capacity before public distribution.
 
-搜索服务可切换到符合 Nominatim API 的 HTTPS 服务，无需重建：
+The search service can be switched to an HTTPS service compatible with the Nominatim API without rebuilding:
 
 ```bash
-defaults write local.dongba.appearance geocodingEndpoint 'https://你的服务/search'
+defaults write local.dongba.appearance geocodingEndpoint 'https://your-service/search'
 ```
 
-退出并重新打开程序后生效。
+Changes take effect after you quit and reopen the app.
 
-## 两个时区
+## Two Time Zones
 
-**伪装时区**会改 Mac 的系统时区。系统时钟、菜单栏右上角的时间都会变成那个城市的当地时间。点选后要先确认，再输入管理员密码。
+The **Disguise time zone** changes the Mac's system time zone. The system clock and the time in the top-right corner of the menu bar both change to that city's local time. After you select it, you must confirm and then enter an administrator password.
 
-**实际时区**不改系统时区。菜单栏里这个程序显示的时间，以及浅色、深色切换，都按它计算。点选后只需确认，不用管理员密码。
+The **Actual time zone** does not change the system time zone. The time this app shows in the menu bar and the Light/Dark switching are both calculated from it. After you select it, you only need to confirm; no administrator password is required.
 
-窗口「时区」页点「更改…」会弹出可搜索的时区列表，按洲分组，英文地名和系统提供的中文名都能搜，例如「纽约」「东京」「上海」「York」「北美东部」。菜单栏里的时区菜单仍按洲展开。偏移来自系统时区数据库，所以纽约在夏令时是 UTC-4，冬令时会变成 UTC-5。
+Clicking Change… on the Time Zones page in the window opens a searchable time zone list grouped by continent. It matches city names, time zone identifiers, and English region names, for example "New York", "Tokyo", "Shanghai", "York", and "Eastern Time". The time zone menu in the menu bar is still grouped by continent. Offsets come from the system time zone database, so New York is UTC-4 during daylight saving time and UTC-5 in winter.
 
-自动深浅色按实际时区的日出和日落切换。城市坐标来自系统的 `zone.tab`，不是固定的 7:00 和 19:00。例如系统时区停在纽约的中午，而实际时区是台北的半夜，菜单栏显示台北时间，外观是深色。窗口「概览」和「外观」页用一条 24 小时时间轴显示今天的日出、日落和当前时刻；夏令时切换那天只有 23 或 25 小时，刻度按实际钟点排开。「外观」页的「当前」读的是系统真实外观，切换失败（例如没有授权控制「系统事件」）时会在这里显示原因。也可在菜单栏「外观」或窗口「外观」页中固定浅色或深色。
+Automatic Light/Dark switching follows sunrise and sunset in the Actual time zone. City coordinates come from the system `zone.tab`, not fixed times of 7:00 and 19:00. For example, if the system time zone is set to noon in New York while the Actual time zone is the middle of the night in Taipei, the menu bar shows Taipei time and the appearance is Dark. The Overview and Appearance pages in the window show today's sunrise, sunset, and the current time on a 24-hour timeline; on daylight saving switch days the day has only 23 or 25 hours, with ticks spaced by actual clock time. Current on the Appearance page reads the system's real appearance, and if a switch fails (for example, without permission to control System Events), the reason is shown there. You can also fix Light or Dark in the Appearance menu in the menu bar or on the Appearance page in the window.
 
-时钟每到实际时区的下一分钟更新一次，其余时间不轮询。
+The clock updates at each new minute in the Actual time zone and does not poll at other times.
 
-## 安装
+## Installation
 
-可直接从 [GitHub Releases](https://github.com/a1024053774/GeoShift/releases) 下载预编译包（Apple Silicon），或从源码构建。当前个人构建需要 macOS 27 和 Command Line Tools。旧版 1.0 的 macOS 13 支持不适用于此合并版。
+The upstream [GitHub Releases](https://github.com/a1024053774/GeoShift/releases) provide only the original Chinese build (Apple Silicon); to use the English version, build from source. The current personal build requires macOS 27 and Command Line Tools. The macOS 13 support of version 1.0 does not apply to this merged version.
 
 ```bash
 make
 open build/GeoShift.app --args --show-window
 ```
 
-把 `build/GeoShift.app` 放到「应用程序」。允许本程序控制「系统事件」以切换外观，并在「系统设置 → 隐私与安全 → 定位服务」允许「GeoShift」读取位置以核验结果。设置系统定位、修改系统时区需要管理员认证。
+Move `build/GeoShift.app` to Applications. Allow this app to control System Events to switch appearance, and allow GeoShift to read your location in System Settings → Privacy & Security → Location Services to verify results. Setting the system location and changing the system time zone require administrator authentication.
 
-定位授权桥使用已弃用的 `AuthorizationExecuteWithPrivileges`，用于这台 Mac 的本地构建。正式发行前应改用签名的 `SMAppService` 特权辅助程序。
+The location authorization bridge uses the deprecated `AuthorizationExecuteWithPrivileges` for local builds. Replace it with a signed `SMAppService` privileged helper before a formal release.
 
-`make run` 会编译并打开。`make test` 跑时区、夏令时、日出日落、菜单栏文字和时区搜索的检查。`make clean` 删掉 `build/`。
+`make run` builds and opens the app. `make test` runs checks for time zones, daylight saving time, sunrise and sunset, menu bar text, and time zone search. `make clean` deletes `build/`.
 
-## 许可
+## License
 
 [MIT](LICENSE)

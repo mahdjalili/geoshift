@@ -53,19 +53,19 @@ let tuesdayNight = date(timeZone: ChinaClock.sanFrancisco, 2026, 9, 22, 22, 6)
 
 check(ChinaClock.sanFranciscoLag(at: winter) == (16, 0), "January lag should be 16 hours, got \(ChinaClock.sanFranciscoLag(at: winter))")
 check(!ChinaClock.sanFranciscoUsesDaylightSaving(at: winter), "January should be Pacific Standard Time")
-check(ChinaClock.menuBarTitle(at: winter) == "1月16日 周五 04:00", "winter title was \(ChinaClock.menuBarTitle(at: winter))")
+check(ChinaClock.menuBarTitle(at: winter) == "Fri Jan 16 04:00", "winter title was \(ChinaClock.menuBarTitle(at: winter))")
 check(ChinaClock.appearance(at: winter, schedule: schedule) == .dark, "04:00 China should be dark")
 
 check(ChinaClock.sanFranciscoLag(at: summer) == (15, 0), "July lag should be 15 hours, got \(ChinaClock.sanFranciscoLag(at: summer))")
 check(ChinaClock.sanFranciscoUsesDaylightSaving(at: summer), "July should be Pacific Daylight Time")
-check(ChinaClock.menuBarTitle(at: summer) == "7月16日 周四 03:00", "summer title was \(ChinaClock.menuBarTitle(at: summer))")
+check(ChinaClock.menuBarTitle(at: summer) == "Thu Jul 16 03:00", "summer title was \(ChinaClock.menuBarTitle(at: summer))")
 
 check(ChinaClock.sanFranciscoLag(at: tuesdayNight) == (15, 0), "September lag should be 15 hours")
-check(ChinaClock.menuBarTitle(at: tuesdayNight) == "9月23日 周三 13:06", "Tuesday night title was \(ChinaClock.menuBarTitle(at: tuesdayNight))")
-check(ChinaClock.zoneLine(at: tuesdayNight, timeZone: ChinaClock.sanFrancisco) == "9月22日 周二 22:06", "SF line was \(ChinaClock.zoneLine(at: tuesdayNight, timeZone: ChinaClock.sanFrancisco))")
+check(ChinaClock.menuBarTitle(at: tuesdayNight) == "Wed Sep 23 13:06", "Tuesday night title was \(ChinaClock.menuBarTitle(at: tuesdayNight))")
+check(ChinaClock.zoneLine(at: tuesdayNight, timeZone: ChinaClock.sanFrancisco) == "Tue Sep 22 22:06", "SF line was \(ChinaClock.zoneLine(at: tuesdayNight, timeZone: ChinaClock.sanFrancisco))")
 check(ChinaClock.appearance(at: tuesdayNight, schedule: schedule) == .light, "13:06 China should be light")
-check(ChinaClock.offsetSummary(at: tuesdayNight).contains("夏令时间"), "offset summary should use the daylight name: \(ChinaClock.offsetSummary(at: tuesdayNight))")
-check(ChinaClock.offsetSummary(at: winter).contains("标准时间"), "offset summary should use the standard name: \(ChinaClock.offsetSummary(at: winter))")
+check(ChinaClock.offsetSummary(at: tuesdayNight).contains("Daylight"), "offset summary should use the daylight name: \(ChinaClock.offsetSummary(at: tuesdayNight))")
+check(ChinaClock.offsetSummary(at: winter).contains("Standard"), "offset summary should use the standard name: \(ChinaClock.offsetSummary(at: winter))")
 check(!ChinaClock.offsetSummary(at: tuesdayNight).contains("16"), "daylight summary must not say 16 hours")
 check(!ChinaClock.offsetSummary(at: winter).contains("15"), "standard summary must not say 15 hours")
 
@@ -104,7 +104,7 @@ if let septemberNext {
     let local = sanFranciscoParts(septemberNext.date)
     check(china.month == 9 && china.day == 23 && china.hour == 19 && china.minute == 0, "China switch was \(china)")
     check(local.month == 9 && local.day == 23 && local.hour == 4 && local.minute == 0, "SF switch during PDT was \(local)")
-    check(ChinaClock.nextChangeDescription(after: tuesdayNight, schedule: schedule) == "今天 19:00 切换为深色", "description was \(ChinaClock.nextChangeDescription(after: tuesdayNight, schedule: schedule))")
+    check(ChinaClock.nextChangeDescription(after: tuesdayNight, schedule: schedule) == "Switches to Dark today at 19:00", "description was \(ChinaClock.nextChangeDescription(after: tuesdayNight, schedule: schedule))")
 }
 
 let chinaNoon = date(timeZone: ChinaClock.china, 2026, 1, 16, 12)
@@ -137,7 +137,7 @@ for (hour, minute, expected) in [(23, 0, DayAppearance.light), (5, 59, .light), 
 }
 
 let nineOhFive = date(timeZone: ChinaClock.china, 2026, 9, 23, 9, 5)
-check(ChinaClock.menuBarTitle(at: nineOhFive) == "9月23日 周三 09:05", "padding was \(ChinaClock.menuBarTitle(at: nineOhFive))")
+check(ChinaClock.menuBarTitle(at: nineOhFive) == "Wed Sep 23 09:05", "padding was \(ChinaClock.menuBarTitle(at: nineOhFive))")
 
 let boundary = date(timeZone: ChinaClock.china, 2026, 9, 23, 13, 6, 0)
 let justAfter = date(timeZone: ChinaClock.china, 2026, 9, 23, 13, 6, 59)
@@ -151,8 +151,8 @@ let newYorkWinter = date(timeZone: TimeZone(identifier: "America/New_York")!, 20
 let zoneGroups = ZoneCatalog.groups(at: newYorkSummer)
 let america = zoneGroups.first { $0.key == "America" }
 let asia = zoneGroups.first { $0.key == "Asia" }
-check(america?.title == "美洲", "America group title was \(america?.title ?? "missing")")
-check(asia?.title == "亚洲", "Asia group title was \(asia?.title ?? "missing")")
+check(america?.title == "Americas", "America group title was \(america?.title ?? "missing")")
+check(asia?.title == "Asia", "Asia group title was \(asia?.title ?? "missing")")
 check(america?.zones.contains { $0.identifier == "America/New_York" && $0.title == "New York (UTC-4)" } == true, "New York summer title was \(ZoneCatalog.title(for: "America/New_York", at: newYorkSummer))")
 check(ZoneCatalog.title(for: "America/New_York", at: newYorkWinter) == "New York (UTC-5)", "New York winter title was \(ZoneCatalog.title(for: "America/New_York", at: newYorkWinter))")
 check(asia?.zones.contains { $0.identifier == "Asia/Shanghai" && $0.title == "Shanghai (UTC+8)" } == true, "Shanghai was not grouped under Asia")
@@ -173,12 +173,13 @@ let taipeiCoordinate = ZoneLocation.coordinate(for: "Asia/Taipei")
 check(taipeiCoordinate != nil, "system zone table should include Taipei")
 let taipeiPlace = taipeiCoordinate ?? ZoneCoordinate(latitude: 25.05, longitude: 121.5)
 check(SolarDay.appearance(at: noonInNewYork, timeZone: taipei, coordinate: taipeiPlace) == .dark, "Taipei should be night while New York is afternoon")
-check(ChinaClock.zoneLine(at: noonInNewYork, timeZone: taipei) == "9月27日 周日 00:42", "Taipei clock was \(ChinaClock.zoneLine(at: noonInNewYork, timeZone: taipei))")
-check(ChinaClock.lagSummary(actual: taipei, disguise: newYork, at: noonInNewYork) == "伪装时区比实际时区慢 12 小时", "lag was \(ChinaClock.lagSummary(actual: taipei, disguise: newYork, at: noonInNewYork))")
+check(ChinaClock.zoneLine(at: noonInNewYork, timeZone: taipei) == "Sun Sep 27 00:42", "Taipei clock was \(ChinaClock.zoneLine(at: noonInNewYork, timeZone: taipei))")
+check(ChinaClock.lagSummary(actual: taipei, disguise: newYork, at: noonInNewYork) == "Disguise time zone is 12h behind the actual time zone", "lag was \(ChinaClock.lagSummary(actual: taipei, disguise: newYork, at: noonInNewYork))")
+check(ChinaClock.lagSummary(actual: newYork, disguise: taipei, at: noonInNewYork) == "Disguise time zone is 12h ahead of the actual time zone", "lag ahead was \(ChinaClock.lagSummary(actual: newYork, disguise: taipei, at: noonInNewYork))")
 let taipeiNoon = date(timeZone: taipei, 2026, 9, 26, 12)
 check(SolarDay.appearance(at: taipeiNoon, timeZone: taipei, coordinate: taipeiPlace) == .light, "Taipei noon should be light")
 let sunrise = SolarDay.nextChangeDescription(after: noonInNewYork, timeZone: taipei, coordinate: taipeiPlace)
-check(sunrise.contains("切换为浅色"), "next Taipei change was \(sunrise)")
+check(sunrise.contains("Switches to Light"), "next Taipei change was \(sunrise)")
 
 // Menu bar text. 2026-12-02 21:54 in New York (UTC-5) is 2026-12-03 10:54 (Thursday) in Taipei.
 let shanghai = TimeZone(identifier: "Asia/Shanghai")!
@@ -196,9 +197,9 @@ let taipeiMorning = date(timeZone: taipei, 2026, 12, 3, 7, 0)
 check(ChinaClock.menuBarText(style: .compact, at: taipeiMorning, actual: taipei, system: newYork).dayBadge == "+1",
     "Taipei 07:00 is New York 18:00 the day before")
 let twoLine = ChinaClock.menuBarText(style: .twoLine, at: crossDay, actual: taipei, system: newYork)
-check(twoLine == MenuBarText(time: "10:54", dayBadge: nil, caption: "12/3 周四"), "two-line was \(twoLine)")
+check(twoLine == MenuBarText(time: "10:54", dayBadge: nil, caption: "Thu 12/3"), "two-line was \(twoLine)")
 let full = ChinaClock.menuBarText(style: .full, at: crossDay, actual: taipei, system: newYork)
-check(full == MenuBarText(time: "12月3日 周四 10:54", dayBadge: nil, caption: nil), "full was \(full)")
+check(full == MenuBarText(time: "Thu Dec 3 10:54", dayBadge: nil, caption: nil), "full was \(full)")
 let iconOnly = ChinaClock.menuBarText(style: .iconOnly, at: crossDay, actual: taipei, system: newYork)
 check(iconOnly == MenuBarText(time: "", dayBadge: nil, caption: nil), "icon-only was \(iconOnly)")
 let utc = TimeZone(secondsFromGMT: 0)!
@@ -218,10 +219,10 @@ if let styleDefaults = UserDefaults(suiteName: styleSuite) {
     styleDefaults.removePersistentDomain(forName: styleSuite)
 }
 
-check(ChinaClock.lagText(actual: taipei, disguise: newYork, at: crossDay) == "慢 13 小时", "December Taipei/New York lag")
+check(ChinaClock.lagText(actual: taipei, disguise: newYork, at: crossDay) == "13h behind", "December Taipei/New York lag")
 let kolkata = TimeZone(identifier: "Asia/Kolkata")!
-check(ChinaClock.lagText(actual: taipei, disguise: kolkata, at: crossDay) == "慢 2 小时 30 分", "half-hour lag behind")
-check(ChinaClock.lagText(actual: kolkata, disguise: taipei, at: crossDay) == "快 2 小时 30 分", "half-hour lag ahead")
+check(ChinaClock.lagText(actual: taipei, disguise: kolkata, at: crossDay) == "2h 30m behind", "half-hour lag behind")
+check(ChinaClock.lagText(actual: kolkata, disguise: taipei, at: crossDay) == "2h 30m ahead", "half-hour lag ahead")
 check(ChinaClock.lagText(actual: taipei, disguise: taipei, at: crossDay) == nil, "same zone has no lag")
 
 // Day timeline. Taipei in early December: sunrise about 06:25, sunset about 17:05.
@@ -247,26 +248,26 @@ let polarNight = SolarDay.timeline(on: date(timeZone: utc, 2026, 12, 21, 12), ti
     coordinate: ZoneCoordinate(latitude: 78.22, longitude: 15.65))
 check(polarNight.marks.isEmpty && polarNight.segments == [DayTimeline.Segment(start: 0, end: 1, appearance: .dark)], "polar night should be one dark span: \(polarNight)")
 
-// Zone search accepts English places and Chinese names from the system.
+// Zone search accepts English places and names from the system.
 let decemberGroups = ZoneCatalog.groups(at: crossDay)
 let newYorkChoice = ZoneCatalog.choice(identifier: "America/New_York", at: crossDay)
 check(newYorkChoice.offset == "UTC-5" && newYorkChoice.title == "New York (UTC-5)", "New York choice was \(newYorkChoice)")
-check(ZoneCatalog.matches(newYorkChoice, query: "纽约"), "纽约 should find New York")
+check(ZoneCatalog.matches(newYorkChoice, query: "New York"), "New York should find New York")
 check(ZoneCatalog.matches(newYorkChoice, query: " york "), "york should find New York")
-check(ZoneCatalog.matches(newYorkChoice, query: "北美东部"), "region name should find New York")
+check(ZoneCatalog.matches(newYorkChoice, query: "Eastern Time"), "region name should find New York")
 check(!ZoneCatalog.matches(newYorkChoice, query: "Shanghai"), "Shanghai must not match New York")
-check(ZoneCatalog.matches(ZoneCatalog.choice(identifier: "Asia/Taipei", at: crossDay), query: "台北"), "台北 should find Taipei")
-let found = ZoneCatalog.filter(decemberGroups, query: "纽约")
-check(found.map(\.key) == ["America"] && found.first?.zones.map(\.identifier) == ["America/New_York"], "纽约 filter was \(found.map { ($0.key, $0.zones.map(\.identifier)) })")
+check(ZoneCatalog.matches(ZoneCatalog.choice(identifier: "Asia/Taipei", at: crossDay), query: "Taipei"), "Taipei should find Taipei")
+let found = ZoneCatalog.filter(decemberGroups, query: "New York")
+check(found.map(\.key) == ["America"] && found.first?.zones.map(\.identifier) == ["America/New_York"], "New York filter was \(found.map { ($0.key, $0.zones.map(\.identifier)) })")
 check(ZoneCatalog.filter(decemberGroups, query: "") == decemberGroups, "an empty query keeps every zone")
 check(ZoneCatalog.filter(decemberGroups, query: "qqqqzz").isEmpty, "a nonsense query finds nothing")
 
-// Exemplar city names: Foundation gives Tokyo only as 日本时间 and Shanghai as 中国大陆时间.
-check(ZoneCatalog.matches(ZoneCatalog.choice(identifier: "Asia/Tokyo", at: crossDay), query: "东京"), "东京 should find Tokyo")
-check(ZoneCatalog.matches(ZoneCatalog.choice(identifier: "Europe/London", at: crossDay), query: "伦敦"), "伦敦 should find London")
-let shanghaiFound = ZoneCatalog.filter(decemberGroups, query: "上海").flatMap(\.zones).map(\.identifier)
-check(shanghaiFound == ["Asia/Shanghai"], "上海 should find Shanghai alone, not its aliases: \(shanghaiFound)")
-check(ZoneCatalog.filter(decemberGroups, query: "未知").isEmpty, "the bare GMT zone has no city and must not match 未知地点")
+// Exemplar city names: Foundation gives Tokyo only as Japan Time and Shanghai as China mainland Time.
+check(ZoneCatalog.matches(ZoneCatalog.choice(identifier: "Asia/Tokyo", at: crossDay), query: "Tokyo"), "Tokyo should find Tokyo")
+check(ZoneCatalog.matches(ZoneCatalog.choice(identifier: "Europe/London", at: crossDay), query: "London"), "London should find London")
+let shanghaiFound = ZoneCatalog.filter(decemberGroups, query: "Shanghai").flatMap(\.zones).map(\.identifier)
+check(shanghaiFound == ["Asia/Shanghai"], "Shanghai should find Shanghai alone, not its aliases: \(shanghaiFound)")
+check(ZoneCatalog.filter(decemberGroups, query: "Unknown").isEmpty, "the bare GMT zone has no city and must not match an unknown location")
 
 // Solar events near the date line and after local midnight.
 // Kiritimati (1.87N, 157.33W, UTC+14): solar noon about 12:30, an almost 12-hour day.

@@ -144,21 +144,21 @@ enum SolarDay {
 
     static func nextChangeDescription(after date: Date, timeZone: TimeZone, coordinate: ZoneCoordinate) -> String {
         guard let next = nextTransition(after: date, timeZone: timeZone, coordinate: coordinate) else {
-            return appearance(at: date, timeZone: timeZone, coordinate: coordinate) == .light ? "全天浅色" : "全天深色"
+            return appearance(at: date, timeZone: timeZone, coordinate: coordinate) == .light ? "Light all day" : "Dark all day"
         }
         let calendar = ChinaClock.calendar(timeZone)
         let time = clockTime(next.date, timeZone: timeZone)
         let when: String
         if calendar.isDate(next.date, inSameDayAs: date) {
-            when = "今天 \(time)"
+            when = "today at \(time)"
         } else if let tomorrow = calendar.date(byAdding: .day, value: 1, to: date),
                   calendar.isDate(next.date, inSameDayAs: tomorrow) {
-            when = "明天 \(time)"
+            when = "tomorrow at \(time)"
         } else {
             let parts = calendar.dateComponents([.month, .day], from: next.date)
-            when = String(format: "%d月%d日 %@", parts.month ?? 0, parts.day ?? 0, time)
+            when = String(format: "on %@ %d at %@", ChinaClock.monthName(parts.month), parts.day ?? 0, time)
         }
-        return "\(when) 切换为\(next.appearance.label)"
+        return "Switches to \(next.appearance.label) \(when)"
     }
 
     static func nextTransition(

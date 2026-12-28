@@ -10,12 +10,12 @@ private typealias FlagState = SwiftUICore.State<Bool>
 extension MainPanel {
     var title: String {
         switch self {
-        case .overview: "概览"
-        case .location: "系统定位"
-        case .timeZone: "时区"
-        case .appearance: "外观"
-        case .menuBar: "菜单栏"
-        case .general: "通用"
+        case .overview: "Overview"
+        case .location: "System Location"
+        case .timeZone: "Time Zones"
+        case .appearance: "Appearance"
+        case .menuBar: "Menu Bar"
+        case .general: "General"
         }
     }
 
@@ -54,7 +54,7 @@ struct DongbaWindow: View {
                         NavigationLink(value: panel) { Label(panel.title, systemImage: panel.symbol) }
                     }
                 }
-                Section("设置") {
+                Section("Settings") {
                     ForEach([MainPanel.menuBar, .general], id: \.self) { panel in
                         NavigationLink(value: panel) { Label(panel.title, systemImage: panel.symbol) }
                     }
@@ -92,9 +92,9 @@ private struct OverviewPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 14) {
-                    ClockCard(role: "实际时区", symbol: "location.fill", zone: actual, now: now, note: nil, badge: nil)
+                    ClockCard(role: "Actual Time Zone", symbol: "location.fill", zone: actual, now: now, note: nil, badge: nil)
                     ClockCard(
-                        role: "伪装时区",
+                        role: "Disguise Time Zone",
                         symbol: "theatermasks.fill",
                         zone: system,
                         now: now,
@@ -104,9 +104,9 @@ private struct OverviewPage: View {
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Label("今日外观", systemImage: controller.currentAppearance == .light ? "sun.max.fill" : "moon.fill")
+                        Label("Appearance Today", systemImage: controller.currentAppearance == .light ? "sun.max.fill" : "moon.fill")
                             .font(.headline)
-                        Text(controller.appearanceControl == .automatic ? "自动（日出日落）" : "手动\(controller.appearanceControl.label)")
+                        Text(controller.appearanceControl == .automatic ? "Automatic (Sunrise/Sunset)" : "Manual (\(controller.appearanceControl.label))")
                             .foregroundStyle(.secondary)
                         Spacer()
                         Text(controller.appearanceDescription).font(.callout).foregroundStyle(.secondary)
@@ -134,9 +134,9 @@ private struct OverviewPage: View {
     private func relationText(_ shift: Int) -> String? {
         switch shift {
         case 0: nil
-        case -1: "前一天"
-        case 1: "后一天"
-        default: shift < 0 ? "前 \(-shift) 天" : "后 \(shift) 天"
+        case -1: "day before"
+        case 1: "day after"
+        default: shift < 0 ? "\(-shift) days before" : "\(shift) days after"
         }
     }
 }
@@ -187,10 +187,10 @@ private struct LocationCard: View {
                 .foregroundStyle(.white, .red)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text("系统定位").font(.headline)
-                    if location.busy { Pill(text: "处理中", tint: .blue) }
-                    else if location.hasError { Pill(text: "需要处理", tint: .orange) }
-                    else if location.verified { Pill(text: "已核验", tint: .green) }
+                    Text("System Location").font(.headline)
+                    if location.busy { Pill(text: "Working", tint: .blue) }
+                    else if location.hasError { Pill(text: "Needs Attention", tint: .orange) }
+                    else if location.verified { Pill(text: "Verified", tint: .green) }
                 }
                 if location.hasError {
                     Text(location.message).font(.callout).foregroundStyle(.secondary)
@@ -200,11 +200,11 @@ private struct LocationCard: View {
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 } else {
-                    Text("等待定位读数…").font(.callout).foregroundStyle(.secondary)
+                    Text("Waiting for a location reading…").font(.callout).foregroundStyle(.secondary)
                 }
             }
             Spacer()
-            Button("打开地图") { controller.activePanel = .location }
+            Button("Open Map") { controller.activePanel = .location }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -236,11 +236,11 @@ private struct DayTimelineBar: View {
         VStack(spacing: 4) {
             GeometryReader { geometry in
                 ForEach(Array(timeline.marks.enumerated()), id: \.offset) { _, mark in
-                    Text("\(mark.appearance == .light ? "日出" : "日落") \(ChinaClock.timeText(at: mark.date, timeZone: zone))")
+                    Text("\(mark.appearance == .light ? "Sunrise" : "Sunset") \(ChinaClock.timeText(at: mark.date, timeZone: zone))")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
                         .fixedSize()
-                        .position(x: clamped(geometry.size.width * mark.fraction, width: geometry.size.width, margin: 40),
+                        .position(x: clamped(geometry.size.width * mark.fraction, width: geometry.size.width, margin: 46),
                                   y: geometry.size.height / 2)
                 }
             }
@@ -261,7 +261,7 @@ private struct DayTimelineBar: View {
                         .fill(Color.primary)
                         .frame(width: 3, height: 22)
                         .offset(x: geometry.size.width * timeline.fraction(of: now) - 1.5)
-                        .help("现在 \(ChinaClock.timeText(at: now, timeZone: zone))")
+                        .help("Now \(ChinaClock.timeText(at: now, timeZone: zone))")
                 }
                 .frame(height: geometry.size.height)
             }
@@ -280,8 +280,8 @@ private struct DayTimelineBar: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(timeline.marks.map {
-            "\($0.appearance == .light ? "日出" : "日落") \(ChinaClock.timeText(at: $0.date, timeZone: zone))"
-        }.joined(separator: "，"))
+            "\($0.appearance == .light ? "Sunrise" : "Sunset") \(ChinaClock.timeText(at: $0.date, timeZone: zone))"
+        }.joined(separator: ", "))
     }
 
     private func clamped(_ x: Double, width: Double, margin: Double) -> Double {
@@ -303,21 +303,21 @@ private struct TimeZonePage: View {
             Section {
                 ZoneRow(zone: actual, now: now, groups: groups) { controller.changeActualZone($0) }
             } header: {
-                Text("实际时区")
+                Text("Actual Time Zone")
             } footer: {
-                Text("菜单栏时钟和自动外观按这个时区计算，不改 Mac 的系统时区和定位。")
+                Text("The menu bar clock and automatic appearance follow this time zone. The Mac's system time zone and location are not changed.")
             }
             Section {
                 ZoneRow(zone: system, now: now, groups: groups) { controller.changeSystemZone($0) }
             } header: {
-                Text("伪装时区")
+                Text("Disguise Time Zone")
             } footer: {
-                Text("即 Mac 的系统时区，系统时钟会跟着改。确认后需要输入管理员密码。")
+                Text("This is the Mac's system time zone, so the system clock changes with it. An administrator password is required after confirming.")
             }
-            Section("对照") {
-                LabeledContent("实际", value: ChinaClock.zoneLine(at: now, timeZone: actual))
-                LabeledContent("伪装", value: ChinaClock.zoneLine(at: now, timeZone: system))
-                LabeledContent("时差", value: ChinaClock.lagText(actual: actual, disguise: system, at: now).map { "伪装\($0)" } ?? "没有时差")
+            Section("Comparison") {
+                LabeledContent("Actual", value: ChinaClock.zoneLine(at: now, timeZone: actual))
+                LabeledContent("Disguise", value: ChinaClock.zoneLine(at: now, timeZone: system))
+                LabeledContent("Difference", value: ChinaClock.lagText(actual: actual, disguise: system, at: now).map { "Disguise is \($0)" } ?? "No difference")
             }
         }
         .formStyle(.grouped)
@@ -337,7 +337,7 @@ private struct ZoneRow: View {
             Button {
                 picking = true
             } label: {
-                Label("更改…", systemImage: "magnifyingglass")
+                Label("Change…", systemImage: "magnifyingglass")
             }
             .popover(isPresented: $picking, arrowEdge: .bottom) {
                 ZoneSearchList(selected: zone.identifier, groups: groups) { identifier in
@@ -368,7 +368,7 @@ private struct ZoneSearchList: View {
         VStack(spacing: 0) {
             // The popover inherits the grouped form's environment, which would right-align
             // a titled field; hide the label and align the text explicitly.
-            TextField("搜索时区", text: $query, prompt: Text("搜索城市或时区，例如 纽约、Tokyo"))
+            TextField("Search time zones", text: $query, prompt: Text("Search cities or zones, e.g. New York, Tokyo"))
                 .labelsHidden()
                 .multilineTextAlignment(.leading)
                 .textFieldStyle(.roundedBorder)
@@ -441,39 +441,39 @@ private struct AppearancePage: View {
         let target = controller.currentAppearance
         Form {
             Section {
-                Picker("外观模式", selection: Binding(
+                Picker("Appearance mode", selection: Binding(
                     get: { controller.appearanceControl },
                     set: { controller.selectAppearanceControl($0) }
                 )) {
                     ForEach(AppearanceControl.allCases) { control in Text(control.label).tag(control) }
                 }
                 .pickerStyle(.segmented)
-                LabeledContent("当前", value: system.label)
+                LabeledContent("Current", value: system.label)
                 if let problem = controller.appearanceError
-                    ?? (system == target ? nil : "系统外观是\(system.label)，按设置应为\(target.label)。") {
+                    ?? (system == target ? nil : "The system appearance is \(system.label), but your settings call for \(target.label).") {
                     Label(problem, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                 }
-                LabeledContent("下次切换", value: automatic ? controller.appearanceDescription : "手动模式不自动切换")
+                LabeledContent("Next switch", value: automatic ? controller.appearanceDescription : "Manual mode does not switch automatically")
             } footer: {
-                Text("自动模式按实际时区城市的日出日落切换，城市坐标来自系统的 zone.tab。")
+                Text("Automatic mode switches at sunrise and sunset in the actual time zone's city. City coordinates come from the system's zone.tab.")
             }
-            Section("今天 · \(place)") {
+            Section("Today · \(place)") {
                 DayTimelineBar(timeline: SolarDay.timeline(on: now, timeZone: actual, coordinate: coordinate), now: now, zone: actual)
                     .padding(.vertical, 6)
-                LabeledContent("城市坐标", value: String(format: "%.2f, %.2f", coordinate.latitude, coordinate.longitude))
+                LabeledContent("City coordinates", value: String(format: "%.2f, %.2f", coordinate.latitude, coordinate.longitude))
             }
             Section {
                 LabeledContent {
-                    Button("打开自动化设置") {
+                    Button("Open Automation Settings") {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
                             NSWorkspace.shared.open(url)
                         }
                     }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("系统权限")
-                        Text("切换外观需要允许 GeoShift 控制「系统事件」。")
+                        Text("System Permission")
+                        Text("GeoShift needs permission to control System Events to switch the appearance.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -517,13 +517,13 @@ private struct MenuBarPage: View {
                     .padding(.horizontal, 12)
                     .frame(height: 32)
                     .background(.bar, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    Text("高亮处是 GeoShift，右边是系统时钟（伪装时区）。")
+                    Text("GeoShift is highlighted. The system clock (disguise time zone) is on its right.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("预览")
+                Text("Preview")
             }
             Section {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
@@ -540,9 +540,9 @@ private struct MenuBarPage: View {
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("样式")
+                Text("Style")
             } footer: {
-                Text("紧凑样式里的 +1 或 −1 表示实际时区已是系统时钟的后一天或前一天，同一天时不显示。完整的日期、星期和城市在下拉菜单第一行和悬停提示里。")
+                Text("In the compact style, +1 or −1 means the actual time zone is a day ahead of or behind the system clock. Nothing is shown when the dates match. The full date, weekday, and city are in the first line of the drop-down menu and in the tooltip.")
             }
         }
         .formStyle(.grouped)
@@ -598,7 +598,7 @@ private struct StyleOption: View {
                 HStack(spacing: 6) {
                     Text(style.label).font(.headline)
                     if style == .compact {
-                        Text("默认").font(.caption).foregroundStyle(.secondary)
+                        Text("Default").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
@@ -621,7 +621,7 @@ private struct StyleOption: View {
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(style.label)，\(style.detail)")
+        .accessibilityLabel("\(style.label), \(style.detail)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -634,25 +634,25 @@ private struct GeneralPage: View {
     var body: some View {
         Form {
             Section {
-                Toggle("登录时启动 GeoShift", isOn: Binding(
+                Toggle("Launch GeoShift at login", isOn: Binding(
                     get: { controller.loginEnabled },
                     set: { controller.setLoginEnabled($0) }
                 ))
             } footer: {
-                Text("关闭窗口后 GeoShift 仍留在菜单栏，可从菜单栏或按 ⌘O 重新打开窗口。")
+                Text("GeoShift stays in the menu bar after you close the window. Reopen the window from the menu bar or with ⌘O.")
             }
             if let error = controller.settingsError {
                 Section {
                     Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
             }
-            Section("关于") {
-                LabeledContent("版本", value: version)
-                LabeledContent("地名搜索", value: "OpenStreetMap Nominatim")
-                Link("OpenStreetMap 版权与许可", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+            Section("About") {
+                LabeledContent("Version", value: version)
+                LabeledContent("Place search", value: "OpenStreetMap Nominatim")
+                Link("OpenStreetMap Copyright and License", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
             }
             Section {
-                Button("退出 GeoShift", role: .destructive) { NSApp.terminate(nil) }
+                Button("Quit GeoShift", role: .destructive) { NSApp.terminate(nil) }
             }
         }
         .formStyle(.grouped)

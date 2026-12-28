@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>zh-Hans</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>GeoShift</string>
 	<key>CFBundleExecutable</key>
@@ -25,11 +25,11 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>需要控制「系统事件」，才能按实际时区或手动选择切换浅色和深色外观。</string>
+	<string>GeoShift needs to control System Events to switch between light and dark appearance, based on the actual time zone or your manual choice.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>读取 Mac 系统定位，核对模拟定位及恢复后的实际坐标。</string>
+	<string>GeoShift reads the Mac's system location to verify the simulated location and the real coordinates after restoring.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>读取 Mac 系统定位，核对模拟定位及恢复后的实际坐标。</string>
+	<string>GeoShift reads the Mac's system location to verify the simulated location and the real coordinates after restoring.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSPrincipalClass</key>

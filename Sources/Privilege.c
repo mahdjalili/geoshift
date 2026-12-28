@@ -15,7 +15,7 @@ char *execute_location_request(const char *script_path, const char *request, int
         const char *python = "/usr/bin/python3";
         AuthorizationItem item = {kAuthorizationRightExecute, strlen(python), (void *)python, 0};
         AuthorizationRights rights = {1, &item};
-        const char *prompt = "GeoShift需要管理员权限来设置或恢复本机系统定位。";
+        const char *prompt = "GeoShift needs administrator privileges to set or restore this Mac's system location.";
         AuthorizationItem prompt_item = {kAuthorizationEnvironmentPrompt, strlen(prompt), (void *)prompt, 0};
         AuthorizationEnvironment environment = {1, &prompt_item};
         status = AuthorizationCopyRights(authorization, &rights, &environment,

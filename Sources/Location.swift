@@ -23,7 +23,7 @@ struct PlaceResult: Decodable {
         let longitude = try values.decode(String.self, forKey: .longitude)
         guard let lat = Double(latitude), let lon = Double(longitude),
               lat.isFinite, lon.isFinite, abs(lat) <= 90, abs(lon) <= 180 else {
-            throw DecodingError.dataCorruptedError(forKey: .latitude, in: values, debugDescription: "搜索结果包含无效坐标。")
+            throw DecodingError.dataCorruptedError(forKey: .latitude, in: values, debugDescription: "The search result contains invalid coordinates.")
         }
         coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
     }
@@ -37,7 +37,7 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
     @Published var results: [PlaceResult] = []
     @Published var camera: MapCameraPosition = .automatic
     @Published var currentLocation: CLLocation?
-    @Published var message = "在地图点选位置，或输入坐标。"
+    @Published var message = "Pick a point on the map or enter coordinates."
     @Published var busy = false
     @Published var searching = false
     @Published var verified = false
@@ -62,7 +62,7 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
 
     var coordinateError: String? {
         if (!latitude.isEmpty || !longitude.isEmpty) && selectedCoordinate == nil {
-            return "纬度须在 −90～90，经度须在 −180～180。"
+            return "Latitude must be −90 to 90 and longitude −180 to 180."
         }
         return nil
     }
@@ -95,9 +95,9 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
         longitude = String(format: "%.6f", locale: Locale(identifier: "en_US_POSIX"), point.longitude)
         hasError = false
         verified = false
-        let prefix = hasApplied ? "已选新位置" : "已选位置"
-        message = String(format: "%@：%.6f, %.6f。点击%@系统定位。", locale: Locale(identifier: "zh_CN"),
-            prefix, point.latitude, point.longitude, hasApplied ? "更新" : "设置")
+        let prefix = hasApplied ? "New location selected" : "Location selected"
+        message = String(format: "%@: %.6f, %.6f. Click %@ System Location.", locale: Locale(identifier: "en_US_POSIX"),
+            prefix, point.latitude, point.longitude, hasApplied ? "Update" : "Set")
         if center {
             camera = .region(MKCoordinateRegion(center: point, span: MKCoordinateSpan(latitudeDelta: 0.015, longitudeDelta: 0.015)))
             initialCameraSet = true
@@ -119,7 +119,7 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
         guard let latest = locations.last, latest.horizontalAccuracy >= 0 else { return }
         if currentLocation == nil && operationStarted == Date.distantFuture {
             hasError = false
-            message = "在地图点选位置，或输入坐标。"
+            message = "Pick a point on the map or enter coordinates."
         }
         currentLocation = latest
         if !initialCameraSet { centerSystemLocation() }
@@ -128,7 +128,7 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         if (error as NSError).code == CLError.denied.rawValue && currentLocation == nil && !busy {
-            message = "请在系统设置中允许 GeoShift读取位置，以核验系统读数。"
+            message = "Allow GeoShift to read your location in System Settings so it can verify the system reading."
             hasError = true
         }
     }
@@ -138,17 +138,17 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
         if let pendingPoint, currentLocation.distance(from: pendingPoint) <= 25 {
             verified = true
             hasError = false
-            message = "系统定位已到达所选位置。"
+            message = "The system location has reached the selected point."
             self.pendingPoint = nil
         } else if pendingRestore {
             verified = true
             hasError = false
-            message = "原配置已恢复，已收到新的系统定位。"
+            message = "The original configuration is restored and a new system location was received."
             pendingRestore = false
         } else if verified, let appliedPoint, hasApplied,
                   currentLocation.distance(from: appliedPoint) > 25 {
             verified = false
-            message = "当前系统坐标与已应用的位置不一致，请核对或重新设置。"
+            message = "The current system coordinates do not match the applied location. Check them or set the location again."
         }
     }
 
@@ -156,8 +156,8 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
         guard !busy else { return }
         verified = false
         hasError = false
-        if selectedCoordinate == nil { message = "请输入有效坐标。" }
-        else { message = hasApplied ? "新位置尚未应用，点击更新系统定位。" : "位置已选择，点击设置系统定位。" }
+        if selectedCoordinate == nil { message = "Enter valid coordinates." }
+        else { message = hasApplied ? "The new location is not applied yet. Click Update System Location." : "Location selected. Click Set System Location." }
     }
 
     func search() {
@@ -167,11 +167,11 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
         let cacheKey = endpoint + "|" + query
         if let cached = searchCache[cacheKey] { results = cached; return }
         guard var components = URLComponents(string: endpoint), components.scheme == "https", components.host != nil else {
-            message = "地名搜索服务地址无效。"; hasError = true; return
+            message = "The place search service address is invalid."; hasError = true; return
         }
         components.queryItems = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "format", value: "jsonv2"),
-            URLQueryItem(name: "limit", value: "6"), URLQueryItem(name: "accept-language", value: "zh-CN,en")]
-        guard let url = components.url else { message = "无法创建搜索请求。"; hasError = true; return }
+            URLQueryItem(name: "limit", value: "6"), URLQueryItem(name: "accept-language", value: "en")]
+        guard let url = components.url else { message = "Could not create the search request."; hasError = true; return }
         searching = true
         results = []
         Task {
@@ -186,14 +186,14 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                     throw NSError(domain: "PlaceSearch", code: (response as? HTTPURLResponse)?.statusCode ?? -1,
-                        userInfo: [NSLocalizedDescriptionKey: "地名搜索服务暂时不可用。"])
+                        userInfo: [NSLocalizedDescriptionKey: "The place search service is temporarily unavailable."])
                 }
                 results = try JSONDecoder().decode([PlaceResult].self, from: data)
                 searchCache[cacheKey] = results
                 hasError = false
-                if results.isEmpty { message = "没有找到地点，请换个名称或直接输入坐标。" }
+                if results.isEmpty { message = "No places found. Try another name or enter coordinates directly." }
             } catch {
-                message = "地点搜索失败：\(error.localizedDescription)"
+                message = "Place search failed: \(error.localizedDescription)"
                 hasError = true
             }
         }
@@ -216,7 +216,7 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
         guard let script = Bundle.main.path(forResource: "system_location", ofType: "py"),
               let data = try? JSONSerialization.data(withJSONObject: request, options: [.sortedKeys]),
               let requestText = String(data: data, encoding: .utf8) else {
-            message = "应用文件不完整，请重新构建应用。"
+            message = "The app files are incomplete. Rebuild the app."
             hasError = true
             return
         }
@@ -226,7 +226,7 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
         pendingPoint = nil
         pendingRestore = false
         operationStarted = Date()
-        message = point == nil ? "正在恢复系统定位…" : "正在设置系统定位…"
+        message = point == nil ? "Restoring the system location…" : "Setting the system location…"
         DispatchQueue.global(qos: .userInitiated).async {
             var authorizationStatus: Int32 = 0
             let raw = script.withCString { scriptPointer in
@@ -240,13 +240,13 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
             DispatchQueue.main.async {
                 self.busy = false
                 if authorizationCode != 0 {
-                    self.message = authorizationCode == -60006 ? "已取消管理员认证。" : "管理员认证失败（\(authorizationCode)）。"
+                    self.message = authorizationCode == -60006 ? "Administrator authentication was canceled." : "Administrator authentication failed (\(authorizationCode))."
                     self.hasError = true
                     return
                 }
                 guard let response, let data = response.data(using: .utf8),
                       let reply = try? JSONDecoder().decode(HelperReply.self, from: data) else {
-                    self.message = "未收到有效的操作结果。请点击恢复，核对系统定位。"
+                    self.message = "No valid result was received. Click Restore Real Location and check the system location."
                     self.hasError = true
                     return
                 }
@@ -257,12 +257,12 @@ final class LocationModel: NSObject, ObservableObject, @preconcurrency CLLocatio
                         self.hasApplied = true
                         self.appliedPoint = CLLocation(latitude: point.latitude, longitude: point.longitude)
                         self.pendingPoint = self.appliedPoint
-                        self.message = "配置已应用，等待系统定位核验…"
+                        self.message = "Configuration applied. Waiting for the system location to be verified…"
                     } else {
                         self.hasApplied = false
                         self.appliedPoint = nil
                         self.pendingRestore = true
-                        self.message = "原配置已恢复，等待新定位读数…"
+                        self.message = "Original configuration restored. Waiting for a new location reading…"
                     }
                     self.verifyLatest()
                 }
@@ -313,10 +313,10 @@ struct LocationPane: View {
 
     private var searchSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionTitle("搜索地点")
+            sectionTitle("Search Places")
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("城市、地址或地标，回车搜索", text: $model.searchText)
+                TextField("City, address, or landmark", text: $model.searchText)
                     .textFieldStyle(.plain)
                     .onSubmit { model.search() }
                     .accessibilityIdentifier("place-search")
@@ -327,8 +327,8 @@ struct LocationPane: View {
                     Button { model.search() } label: { Image(systemName: "arrow.right.circle.fill") }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
-                        .help("搜索地点")
-                        .accessibilityLabel("搜索地点")
+                        .help("Search places")
+                        .accessibilityLabel("Search places")
                         .disabled(model.busy)
                 }
             }
@@ -362,26 +362,26 @@ struct LocationPane: View {
                 }
                 .cardBackground(cornerRadius: 10)
             }
-            Link("地名搜索 © OpenStreetMap", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+            Link("Place search © OpenStreetMap", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 .font(.caption)
-                .help("搜索词发送到全球地名搜索服务；系统定位不会随搜索发送。")
+                .help("Search terms are sent to a global place search service. Your system location is not sent.")
         }
     }
 
     private var coordinateSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                sectionTitle("所选坐标")
+                sectionTitle("Selected Coordinates")
                 Spacer()
-                Button("在地图中显示") { model.centerSelection() }
+                Button("Show on Map") { model.centerSelection() }
                     .buttonStyle(.link)
                     .font(.callout)
                     .disabled(model.selectedCoordinate == nil)
             }
             VStack(spacing: 0) {
-                coordinateField("纬度", prompt: "−90 ~ 90", text: $model.latitude, identifier: "latitude-field")
+                coordinateField("Latitude", prompt: "−90 to 90", text: $model.latitude, identifier: "latitude-field")
                 Divider().padding(.leading, 12)
-                coordinateField("经度", prompt: "−180 ~ 180", text: $model.longitude, identifier: "longitude-field")
+                coordinateField("Longitude", prompt: "−180 to 180", text: $model.longitude, identifier: "longitude-field")
             }
             .cardBackground(cornerRadius: 10)
             if let error = model.coordinateError {
@@ -393,9 +393,9 @@ struct LocationPane: View {
     private var systemSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                sectionTitle("当前系统定位")
+                sectionTitle("Current System Location")
                 Spacer()
-                Button("在地图中显示") { model.centerSystemLocation() }
+                Button("Show on Map") { model.centerSystemLocation() }
                     .buttonStyle(.link)
                     .font(.callout)
                     .disabled(model.currentLocation == nil)
@@ -408,9 +408,9 @@ struct LocationPane: View {
                             .font(.callout.monospaced())
                             .textSelection(.enabled)
                             .accessibilityIdentifier("system-coordinate")
-                        Text("精度约 \(Int(location.horizontalAccuracy)) 米").font(.caption).foregroundStyle(.secondary)
+                        Text("Accuracy about \(Int(location.horizontalAccuracy)) m").font(.caption).foregroundStyle(.secondary)
                     } else {
-                        Text("等待定位读数…").foregroundStyle(.secondary)
+                        Text("Waiting for a location reading…").foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -438,20 +438,20 @@ struct LocationPane: View {
             .padding(10)
             .background(statusTint.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             Button { model.applySelection() } label: {
-                Text(model.hasApplied ? "更新系统定位" : "设置系统定位").frame(maxWidth: .infinity)
+                Text(model.hasApplied ? "Update System Location" : "Set System Location").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .disabled(model.busy || model.selectedCoordinate == nil)
             .accessibilityIdentifier("apply-location")
             Button { model.restoreOriginal() } label: {
-                Text("恢复真实定位").frame(maxWidth: .infinity)
+                Text("Restore Real Location").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
             .disabled(model.busy)
             .accessibilityIdentifier("restore-location")
-            Text("修改定位需要管理员认证。关闭窗口后设置会保留；用完请点「恢复真实定位」。")
+            Text("Changing the location requires administrator authentication. The setting stays after you close the window; click Restore Real Location when you are done.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -472,14 +472,14 @@ struct LocationPane: View {
                 Map(position: $model.camera) {
                     UserAnnotation()
                     if let point = model.selectedCoordinate {
-                        Annotation("已选位置", coordinate: point, anchor: .bottom) {
+                        Annotation("Selected location", coordinate: point, anchor: .bottom) {
                             VStack(spacing: 1) {
                                 Image(systemName: "mappin.circle.fill")
                                     .font(.system(size: 30, weight: .bold))
                                     .symbolRenderingMode(.palette)
                                     .foregroundStyle(.white, .red)
                                     .shadow(radius: 2)
-                                Text("已选位置")
+                                Text("Selected location")
                                     .font(.caption2.weight(.semibold))
                                     .padding(.horizontal, 5).padding(.vertical, 2)
                                     .background(.thinMaterial, in: Capsule())
@@ -527,7 +527,7 @@ struct LocationPane: View {
             }
             if let point = model.selectedCoordinate {
                 Label {
-                    Text(String(format: "已选 %.6f, %.6f", locale: Locale(identifier: "en_US_POSIX"), point.latitude, point.longitude))
+                    Text(String(format: "Selected %.6f, %.6f", locale: Locale(identifier: "en_US_POSIX"), point.latitude, point.longitude))
                         .font(.callout.weight(.semibold)).monospacedDigit()
                 } icon: {
                     Image(systemName: "mappin.and.ellipse").foregroundStyle(.red)
@@ -548,7 +548,7 @@ struct LocationPane: View {
 
     private func coordinateField(_ title: String, prompt: String, text: Binding<String>, identifier: String) -> some View {
         HStack {
-            Text(title).foregroundStyle(.secondary).frame(width: 36, alignment: .leading)
+            Text(title).foregroundStyle(.secondary).frame(width: 72, alignment: .leading)
             TextField(prompt, text: text)
                 .textFieldStyle(.plain)
                 .font(.system(.body, design: .monospaced))
