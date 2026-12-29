@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # A tag such as v1.0.0 sets the app version. Other builds use the Makefile default.
+      - name: Read the version from the tag
+        if: github.ref_type == 'tag'
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+            echo "::error::Release tags must look like v1.0.0, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - run: make test
+      - run: make dist
+
+      - name: Check the packaged app
+        run: |
+          mkdir "$RUNNER_TEMP/unpacked"
+          ditto -x -k build/dist/GeoShift-*.zip "$RUNNER_TEMP/unpacked"
+          app="$RUNNER_TEMP/unpacked/GeoShift.app"
+          codesign --verify --strict "$app"
+          vtool -show-build "$app/Contents/MacOS/GeoShift"
+          built=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+          echo "Built version $built"
+          if [ -n "${VERSION:-}" ]; then test "$built" = "$VERSION"; fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: GeoShift
+          path: build/dist/
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: GeoShift
+          path: dist
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<NOTES
+          Requires an Apple Silicon Mac with macOS 27. Setting the system location also needs the Xcode Command Line Tools (\`xcode-select --install\`).
+
+          1. Download the zip below, unzip it, and move \`GeoShift.app\` to Applications.
+          2. Open it once. macOS blocks it because the app is not notarized by Apple.
+          3. Go to System Settings → Privacy & Security and click **Open Anyway**.
+
+          Read [Security](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/README.md#security) before you install.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "GeoShift ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
